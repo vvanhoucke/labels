@@ -1,0 +1,15 @@
+# OS & Editor
+.DS_Store
+*~
+*.swp
+
+# Build & intermediate pipeline artifacts
+scripts/ocr_labels
+data/ocr_raw.jsonl
+data/ocr_chunks/
+data/metadata_baseline.jsonl
+data/enriched_chunks/
+data/geo_batches/
+scripts/ocr_manifest.json
+scripts/archive_source/
+scripts/run_ocr_batches.sh

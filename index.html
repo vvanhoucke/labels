@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Éthylabélophile — Wine Label Archive</title>
+  <meta
+    name="description"
+    content="An interactive digital archive of 8,449 wine and spirits labels collected over 30 years, featuring full-text OCR metadata and a zoomable world wine map."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="./css/styles.css?v=4" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#view=gallery" class="brand" id="brand-home">
+        <span class="brand-crest" aria-hidden="true">🍷</span>
+        <span>
+          <span class="brand-title" data-i18n="siteTitle">Éthylabélophile</span>
+          <span class="brand-sub" data-i18n="siteSubtitle">A Wine Label Archive</span>
+        </span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-tab is-active" data-view="gallery" data-i18n="navGallery">Collection</button>
+        <button type="button" class="nav-tab" data-view="map" data-i18n="navMap">Wine Map</button>
+        <button type="button" class="nav-tab" data-view="atlas" data-i18n="navAtlas">Cellar Atlas</button>
+      </nav>
+
+      <div class="header-controls">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="fr">FR</button>
+        </div>
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Toggle dark cellar mode"
+          title="Toggle Parchemin / Cave theme"
+        >
+          <span class="theme-icon" aria-hidden="true">◐</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero / Search Banner -->
+    <section class="hero-banner" id="hero-banner">
+      <div class="hero-content">
+        <h1 class="hero-title" data-i18n="heroTitle">A tiny window into the history of wine…</h1>
+        <p class="hero-desc" data-i18n="heroDesc">
+          Over 8,000 wine and spirits labels collected across more than 30 years by my grandmother, Claire Vanhoucke — digitized, geocoded, and transcribed from the original archival scans.
+        </p>
+
+        <div class="search-bar-wrap">
+          <label for="global-search" class="sr-only">Search wine labels</label>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input
+            id="global-search"
+            type="search"
+            class="search-input"
+            autocomplete="off"
+            placeholder="Search château, appellation, vintage, grape, commune, or label text…"
+          />
+          <button type="button" id="search-clear" class="search-clear" hidden aria-label="Clear search">✕</button>
+          <button type="button" id="surprise-btn" class="btn-gold">
+            <span aria-hidden="true">✦</span>
+            <span data-i18n="surpriseMe">Surprise Me</span>
+          </button>
+        </div>
+
+        <div class="hero-meta-row">
+          <span id="ocr-status-pill" class="status-pill" data-i18n="searchLoadingOcr">Indexing full label text…</span>
+          <span id="live-count-status" class="status-pill status-pill-count" aria-live="polite">8,449 labels</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: GALLERY / COLLECTION -->
+    <section id="view-gallery" class="view-section is-active" aria-labelledby="tab-gallery">
+      <div class="collection-layout">
+        <aside class="filters-sidebar" aria-label="Filters">
+          <div class="filters-header">
+            <h2 data-i18n="filtersTitle">Refine Archive</h2>
+            <button type="button" id="reset-filters-btn" class="link-btn" data-i18n="clearFilters">Reset All</button>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-region" data-i18n="filterRegion">Region</label>
+            <select id="filter-region"></select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-style" data-i18n="filterStyle">Style</label>
+            <select id="filter-style"></select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-decade" data-i18n="filterDecade">Vintage Era</label>
+            <select id="filter-decade"></select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-grape" data-i18n="filterGrape">Grape Varietal</label>
+            <select id="filter-grape"></select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-class" data-i18n="filterClass">Classification</label>
+            <select id="filter-class"></select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-bottling" data-i18n="filterBottling">Bottling</label>
+            <select id="filter-bottling"></select>
+          </div>
+
+          <div class="filter-group filter-checkbox">
+            <label>
+              <input type="checkbox" id="filter-awards" />
+              <span data-i18n="filterAwardsOnly">Award-Winning Only</span>
+            </label>
+          </div>
+        </aside>
+
+        <div class="gallery-main">
+          <div class="gallery-toolbar">
+            <div class="mode-switch" role="group" aria-label="Browse mode">
+              <button type="button" class="mode-btn is-active" data-mode="folders" data-i18n="browseModeFolders">
+                By Region Folders
+              </button>
+              <button type="button" class="mode-btn" data-mode="grid" data-i18n="browseModeGrid">
+                All Matching Labels
+              </button>
+            </div>
+
+            <div class="toolbar-right">
+              <label for="sort-select" class="sr-only" data-i18n="sortBy">Sort</label>
+              <select id="sort-select" class="sort-select"></select>
+            </div>
+          </div>
+
+          <div id="active-filter-chips" class="filter-chips" hidden></div>
+
+          <!-- Folder Browser Breadcrumbs + Region Card Header -->
+          <div id="folder-browser" class="folder-browser">
+            <nav id="breadcrumbs" class="breadcrumbs" aria-label="Region breadcrumb"></nav>
+            <div id="region-banner" class="region-banner" hidden></div>
+            <div id="subfolders-wrap">
+              <h3 class="section-label" id="subfolders-heading" data-i18n="subfoldersHeading">Regions &amp; Appellations</h3>
+              <div id="subfolders-grid" class="folder-grid"></div>
+            </div>
+            <div id="folder-labels-wrap">
+              <h3 class="section-label" id="folder-labels-heading" data-i18n="labelsInFolder">Labels directly in this folder</h3>
+            </div>
+          </div>
+
+          <!-- Labels Grid -->
+          <div id="labels-grid" class="labels-grid"></div>
+
+          <div id="empty-state" class="empty-state" hidden>
+            <h3 data-i18n="noResultsTitle">No labels match these filters</h3>
+            <p data-i18n="noResultsHint">Try clearing a filter or searching without accents (e.g. "Emilion" or "1986").</p>
+            <button type="button" id="empty-reset-btn" class="btn-burgundy" data-i18n="clearFilters">Reset All</button>
+          </div>
+
+          <div id="load-more-wrap" class="load-more-wrap" hidden>
+            <button type="button" id="load-more-btn" class="btn-outline"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: INTERACTIVE WINE MAP -->
+    <section id="view-map" class="view-section" hidden>
+      <div class="map-controls-bar">
+        <div class="map-quick-jumps">
+          <span class="map-jump-label" data-i18n="mapQuickJump">Jump to:</span>
+          <div id="map-jump-buttons" class="map-jump-buttons"></div>
+        </div>
+        <div class="map-legend">
+          <span class="legend-dot tier-country"></span><span data-i18n="mapCountries">Countries</span>
+          <span class="legend-dot tier-region"></span><span data-i18n="mapRegions">Regions</span>
+          <span class="legend-dot tier-appellation"></span><span data-i18n="mapAppellations">Appellations</span>
+        </div>
+      </div>
+
+      <div class="map-workspace">
+        <div id="wine-map" class="wine-map" aria-label="Interactive world wine regions map"></div>
+        <aside id="map-inspector" class="map-inspector">
+          <p class="map-hint" data-i18n="mapZoomHint">Zoom in to reveal regional appellations and individual AOCs.</p>
+          <div id="map-region-card"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW: CELLAR ATLAS & INSIGHTS -->
+    <section id="view-atlas" class="view-section" hidden>
+      <div class="atlas-container">
+        <header class="atlas-header">
+          <h2 data-i18n="atlasTitle">Cellar Atlas</h2>
+          <p data-i18n="atlasSubtitle">Quantitative portrait of 8,449 labels across time, geography, and style.</p>
+        </header>
+
+        <div class="atlas-grid">
+          <article class="atlas-card atlas-card-wide">
+            <h3 data-i18n="atlasTimeline">Vintage Timeline (Click any decade to filter)</h3>
+            <div id="atlas-timeline-chart" class="timeline-chart"></div>
+          </article>
+
+          <article class="atlas-card">
+            <h3 data-i18n="atlasTopCountries">Top Countries &amp; Origins</h3>
+            <div id="atlas-countries-list" class="bar-list"></div>
+          </article>
+
+          <article class="atlas-card">
+            <h3 data-i18n="atlasStyles">Collection by Wine &amp; Spirit Style</h3>
+            <div id="atlas-styles-list" class="bar-list"></div>
+          </article>
+
+          <article class="atlas-card atlas-card-wide">
+            <h3 data-i18n="atlasHighlights">Curated &amp; Notable Labels</h3>
+            <div id="atlas-highlights-grid" class="highlights-grid"></div>
+          </article>
+
+          <article class="atlas-card atlas-card-wide">
+            <h3 data-i18n="atlasOldest">Earliest Vintages in the Archive</h3>
+            <div id="atlas-oldest-grid" class="highlights-grid"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Éthylabélophile · Wine &amp; Spirits Label Archive</span>
+    </div>
+  </footer>
+
+  <!-- LABEL DETAIL MODAL -->
+  <div id="label-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-topbar">
+        <div class="modal-nav-group">
+          <button type="button" id="modal-prev" class="icon-btn" aria-label="Previous label">←</button>
+          <button type="button" id="modal-next" class="icon-btn" aria-label="Next label">→</button>
+        </div>
+        <button type="button" id="modal-close" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-image-pane">
+          <div class="modal-zoom-stage" id="modal-zoom-stage">
+            <img id="modal-img" src="" alt="" />
+          </div>
+          <div class="modal-zoom-controls">
+            <button type="button" id="zoom-out-btn" class="btn-sm" data-i18n="modalZoomOut">Zoom -</button>
+            <button type="button" id="zoom-reset-btn" class="btn-sm" data-i18n="modalZoomReset">Reset</button>
+            <button type="button" id="zoom-in-btn" class="btn-sm" data-i18n="modalZoomIn">Zoom +</button>
+          </div>
+        </div>
+
+        <div class="modal-meta-pane">
+          <div id="modal-badges" class="modal-badges"></div>
+          <h2 id="modal-title" class="modal-title"></h2>
+          <p id="modal-subtitle" class="modal-subtitle"></p>
+
+          <dl id="modal-meta-grid" class="modal-meta-grid"></dl>
+
+          <div class="modal-actions">
+            <button type="button" id="modal-map-btn" class="btn-burgundy" data-i18n="modalShowOnMap">Show on Wine Map</button>
+            <button type="button" id="modal-folder-btn" class="btn-outline" data-i18n="modalBrowseFolder">Browse Folder</button>
+            <button type="button" id="modal-copy-btn" class="btn-outline" data-i18n="modalCopyLink">Copy Share Link</button>
+          </div>
+
+          <details class="modal-ocr-details">
+            <summary data-i18n="modalOcrTitle">Extracted Label Text (OCR)</summary>
+            <pre id="modal-ocr-text" class="modal-ocr-text"></pre>
+          </details>
+
+          <div id="modal-related-wrap" class="modal-related-wrap" hidden>
+            <h3 data-i18n="modalRelatedTitle">Related Labels</h3>
+            <div id="modal-related-list" class="modal-related-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"
+    crossorigin=""
+  ></script>
+  <script type="module" src="./js/app.js?v=4"></script>
+</body>
+</html>
